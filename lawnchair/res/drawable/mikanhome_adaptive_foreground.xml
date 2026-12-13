@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by Mikan Home on 2026-12-13: original geometric M mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M25,78V33c0,-5 6,-7 9,-3l20,24 20,-24c3,-4 9,-2 9,3v45H70V51L54,70 38,51v27z" />
+    <path android:fillColor="#FFFFD166" android:pathData="M84,76a7,7 0,1 0,0 14a7,7 0,1 0,0 -14" />
+</vector>

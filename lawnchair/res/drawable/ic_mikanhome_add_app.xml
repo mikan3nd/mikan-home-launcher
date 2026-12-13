@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by Mikan Home on 2026-12-13: original add-shortcut vector icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
+    <path android:fillColor="#FF4B77A8" android:pathData="M18,4C10.27,4 4,10.27 4,18s6.27,14 14,14 14,-6.27 14,-14S25.73,4 18,4zm1.5,7v5.5H25v3h-5.5V25h-3v-5.5H11v-3h5.5V11h3z" />
+</vector>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by Mikan Home on 2026-12-13: original 2x2 direct-launch widget layout. -->
+<GridLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/mikanhome_widget_surface"
+    android:columnCount="2"
+    android:padding="8dp"
+    android:rowCount="2">
+
+    <LinearLayout
+        android:id="@+id/folder_cell_0"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_columnWeight="1"
+        android:layout_rowWeight="1"
+        android:background="@drawable/mikanhome_folder_tile"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="4dp">
+        <ImageView android:id="@+id/folder_icon_0" android:layout_width="36dp" android:layout_height="36dp" android:contentDescription="@string/mikanhome_app_icon" />
+        <TextView android:id="@+id/folder_label_0" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#FF26364B" android:textSize="11sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/folder_cell_1"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_columnWeight="1"
+        android:layout_rowWeight="1"
+        android:background="@drawable/mikanhome_folder_tile"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="4dp">
+        <ImageView android:id="@+id/folder_icon_1" android:layout_width="36dp" android:layout_height="36dp" android:contentDescription="@string/mikanhome_app_icon" />
+        <TextView android:id="@+id/folder_label_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#FF26364B" android:textSize="11sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/folder_cell_2"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_columnWeight="1"
+        android:layout_rowWeight="1"
+        android:background="@drawable/mikanhome_folder_tile"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="4dp">
+        <ImageView android:id="@+id/folder_icon_2" android:layout_width="36dp" android:layout_height="36dp" android:contentDescription="@string/mikanhome_app_icon" />
+        <TextView android:id="@+id/folder_label_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#FF26364B" android:textSize="11sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/folder_cell_3"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_columnWeight="1"
+        android:layout_rowWeight="1"
+        android:background="@drawable/mikanhome_folder_tile"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="4dp">
+        <ImageView android:id="@+id/folder_icon_3" android:layout_width="36dp" android:layout_height="36dp" android:contentDescription="@string/mikanhome_app_icon" />
+        <TextView android:id="@+id/folder_label_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#FF26364B" android:textSize="11sp" />
+    </LinearLayout>
+</GridLayout>

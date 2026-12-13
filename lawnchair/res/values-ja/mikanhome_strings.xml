@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by Mikan Home on 2026-12-13: Japanese strings for original widgets. -->
+<resources>
+    <string name="mikanhome_clock_widget_description">Mikan Home 時計・日付・都市の天気</string>
+    <string name="mikanhome_weather_set_city">タップして都市を設定</string>
+    <string name="mikanhome_weather_loading">%1$s の天気を取得中…</string>
+    <string name="mikanhome_weather_unavailable">天気を取得できません · %1$s</string>
+    <string name="mikanhome_weather_city_not_found">都市が見つかりません · %1$s</string>
+    <string name="mikanhome_weather_result">%1$s · %2$d°C · %3$s</string>
+    <string name="mikanhome_weather_clear">晴れ</string>
+    <string name="mikanhome_weather_partly_cloudy">晴れ時々くもり</string>
+    <string name="mikanhome_weather_cloudy">くもり</string>
+    <string name="mikanhome_weather_rain">雨</string>
+    <string name="mikanhome_weather_snow">雪</string>
+    <string name="mikanhome_weather_storm">雷雨</string>
+    <string name="mikanhome_weather_conditions">現在の天気</string>
+    <string name="mikanhome_weather_config_title">天気を表示する都市</string>
+    <string name="mikanhome_weather_privacy_note">都市名を入力してください。端末の位置情報権限は使いません。都市検索と天気の取得先はOpen-Meteoです。</string>
+    <string name="mikanhome_weather_city_hint">例：Tokyo, JP / 東京</string>
+    <string name="mikanhome_weather_save_city">都市を保存</string>
+    <string name="mikanhome_superfolder_description">2×2のアプリショートカット</string>
+    <string name="mikanhome_superfolder_title">アプリを選択</string>
+    <string name="mikanhome_superfolder_instructions">最大4個を選択します。ホーム画面のタイルをタップすると、そのアプリを直接起動します。</string>
+    <string name="mikanhome_superfolder_save">ショートカットを保存</string>
+    <string name="mikanhome_add_app">アプリ設定</string>
+    <string name="mikanhome_app_icon">アプリアイコン</string>
+</resources>

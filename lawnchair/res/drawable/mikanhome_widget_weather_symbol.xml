@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by Mikan Home on 2026-12-13: original sun-and-cloud weather symbol. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FFFFB24D"
+        android:pathData="M30,4c-6.08,0 -11,4.92 -11,11s4.92,11 11,11 11,-4.92 11,-11S36.08,4 30,4z" />
+    <path
+        android:fillColor="#FF6E9FD1"
+        android:pathData="M14,39c-5.52,0 -10,-4.48 -10,-10 0,-5.16 3.91,-9.4 8.94,-9.93C15.05,14.26 19.72,11 25,11c6.39,0 11.75,4.78 12.67,10.92C42.38,22.34 46,26.28 46,31c0,4.42 -3.58,8 -8,8H14z" />
+</vector>

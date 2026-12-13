@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by Mikan Home on 2026-12-13: original widget and app labels. -->
+<resources>
+    <string name="mikanhome_clock_widget_description">Mikan Home clock, date, and city weather</string>
+    <string name="mikanhome_weather_set_city">Tap to set a city</string>
+    <string name="mikanhome_weather_loading">Loading weather for %1$s…</string>
+    <string name="mikanhome_weather_unavailable">Weather unavailable · %1$s</string>
+    <string name="mikanhome_weather_city_not_found">City not found · %1$s</string>
+    <string name="mikanhome_weather_result">%1$s · %2$d°C · %3$s</string>
+    <string name="mikanhome_weather_clear">Clear</string>
+    <string name="mikanhome_weather_partly_cloudy">Partly cloudy</string>
+    <string name="mikanhome_weather_cloudy">Cloudy</string>
+    <string name="mikanhome_weather_rain">Rain</string>
+    <string name="mikanhome_weather_snow">Snow</string>
+    <string name="mikanhome_weather_storm">Thunderstorm</string>
+    <string name="mikanhome_weather_conditions">Current conditions</string>
+    <string name="mikanhome_weather_config_title">Choose a weather city</string>
+    <string name="mikanhome_weather_privacy_note">Enter a city. No device location permission is used. City lookup and forecast requests go to Open-Meteo.</string>
+    <string name="mikanhome_weather_city_hint">e.g. Tokyo, JP</string>
+    <string name="mikanhome_weather_save_city">Save city</string>
+    <string name="mikanhome_superfolder_description">Four app shortcuts in a 2 by 2 panel</string>
+    <string name="mikanhome_superfolder_title">Choose apps</string>
+    <string name="mikanhome_superfolder_instructions">Select up to four apps. Tap a tile on the home screen to open that app directly.</string>
+    <string name="mikanhome_superfolder_save">Save shortcuts</string>
+    <string name="mikanhome_add_app">Set app</string>
+    <string name="mikanhome_app_icon">App icon</string>
+</resources>

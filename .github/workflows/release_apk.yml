@@ -1,0 +1,102 @@
+# Modified by Mikan Home contributors on 2026-12-13: build, sign and publish both APKs.
+name: Build and publish Mikan Home APKs
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-apks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: sdkmanager "platforms;android-37-ext2" "build-tools;37.0.0"
+
+      # Verified on 2026-12-13 against Gradle 9.9.4, JDK 21 and Android API 37 extension 2.
+      - name: Create temporary release signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEY_PASSWORD="$(openssl rand -hex 24)"
+          keytool -genkeypair -v \
+            -keystore "$GITHUB_WORKSPACE/release-key.jks" \
+            -storepass "$KEY_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            -alias mikanhome-release \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Mikan Home Release, OU=CI, O=Mikan Home, C=JP" \
+            -noprompt
+          {
+            printf 'storeFile=release-key.jks\n'
+            printf 'storePassword=%s\n' "$KEY_PASSWORD"
+            printf 'keyAlias=mikanhome-release\n'
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+          } > "$GITHUB_WORKSPACE/keystore.properties"
+
+      - name: Build signed release APKs
+        run: ./gradlew --no-daemon assembleLawnWithQuickstepGithubRelease :mikanhome-icons:assembleRelease
+
+      - name: Verify APK signatures and prepare release assets
+        shell: bash
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          mapfile -t launcher_apks < <(find build/outputs/apk -type f -name '*.apk' -print | sort)
+          mapfile -t icon_apks < <(find mikanhome-icons/build/outputs/apk -type f -name '*.apk' -print | sort)
+          if [ "${#launcher_apks[@]}" -ne 1 ] || [ "${#icon_apks[@]}" -ne 1 ]; then
+            printf 'Expected one launcher APK and one icon-pack APK; found %s and %s\n' \
+              "${#launcher_apks[@]}" "${#icon_apks[@]}" >&2
+            printf 'Launcher outputs:\n%s\nIcon pack outputs:\n%s\n' \
+              "${launcher_apks[*]:-none}" "${icon_apks[*]:-none}" >&2
+            exit 1
+          fi
+
+          mkdir -p "$GITHUB_WORKSPACE/release-assets"
+          for apk in "${launcher_apks[0]}" "${icon_apks[0]}"; do
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$apk"
+          done
+
+          launcher_name="Mikan-Home-v1.0.0-${RUN_NUMBER}-${RUN_ATTEMPT}.apk"
+          icons_name="Mikan-Home-Icons-v1.0.0-${RUN_NUMBER}-${RUN_ATTEMPT}.apk"
+          cp "${launcher_apks[0]}" "$GITHUB_WORKSPACE/release-assets/$launcher_name"
+          cp "${icon_apks[0]}" "$GITHUB_WORKSPACE/release-assets/$icons_name"
+          (cd "$GITHUB_WORKSPACE/release-assets" && sha256sum "$launcher_name" "$icons_name" > SHA256SUMS.txt)
+          printf 'release_tag=v1.0.0-%s-%s\n' "$RUN_NUMBER" "$RUN_ATTEMPT" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.release_tag }}
+          name: Mikan Home v1.0.0 (${{ github.run_number }}-${{ github.run_attempt }})
+          body: |
+            Signed Mikan Home launcher and optional icon-pack APKs built from `${{ github.sha }}`.
+
+            Install `Mikan-Home` to use the launcher. Install `Mikan-Home-Icons` separately to apply the bundled original icon set from Mikan Home Settings → General → Icon pack. `SHA256SUMS.txt` lists the asset checksums.
+
+            CI creates a new temporary signing certificate for each run. Uninstall a previous run's APKs before installing these APKs; APKs from different runs cannot update one another without uninstalling because their signing certificates differ.
+          files: release-assets/*
+          fail_on_unmatched_files: true

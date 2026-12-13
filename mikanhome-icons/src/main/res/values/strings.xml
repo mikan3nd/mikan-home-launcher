@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by Mikan Home on 2026-12-13: original icon pack strings. -->
+<resources>
+    <string name="mikanhome_icons_name">Mikan Home Icons</string>
+    <string name="mikanhome_icons_help">This original icon set is made for Mikan Home. Apply it from Mikan Home settings under General → Icon pack.</string>
+</resources>

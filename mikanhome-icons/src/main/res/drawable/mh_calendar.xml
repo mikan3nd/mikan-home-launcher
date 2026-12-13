@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by Mikan Home on 2026-12-13: original layered icon mh_calendar. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/mh_calendar_bg" />
+    <item android:width="48dp" android:height="48dp" android:gravity="center" android:drawable="@drawable/mh_calendar_glyph" />
+</layer-list>

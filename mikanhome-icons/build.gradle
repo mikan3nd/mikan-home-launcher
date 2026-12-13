@@ -1,0 +1,44 @@
+// Modified by Mikan Home contributors on 2026-12-13: original standalone icon-pack application module.
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+def signingPropertiesFile = rootProject.file("keystore.properties")
+def signingProperties = new Properties()
+if (signingPropertiesFile.exists()) {
+    signingProperties.load(signingPropertiesFile.newInputStream())
+}
+
+android {
+    namespace "io.github.mikan3nd.mikanhome.icons"
+
+    defaultConfig {
+        applicationId "io.github.mikan3nd.mikanhome.icons"
+        minSdk 26
+        targetSdk 37
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        release {
+            if (signingPropertiesFile.exists()) {
+                storeFile rootProject.file(signingProperties["storeFile"])
+                storePassword signingProperties["storePassword"]
+                keyAlias signingProperties["keyAlias"]
+                keyPassword signingProperties["keyPassword"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (signingPropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
+            minifyEnabled false
+        }
+    }
+}

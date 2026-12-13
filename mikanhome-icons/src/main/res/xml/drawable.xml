@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by Mikan Home on 2026-12-13: original icon pack index. -->
+<resources>
+    <category title="Everyday">
+        <item drawable="mh_phone" />
+        <item drawable="mh_messages" />
+        <item drawable="mh_camera" />
+        <item drawable="mh_gallery" />
+        <item drawable="mh_calendar" />
+        <item drawable="mh_settings" />
+        <item drawable="mh_browser" />
+        <item drawable="mh_files" />
+        <item drawable="mh_mail" />
+        <item drawable="mh_weather" />
+    </category>
+</resources>
