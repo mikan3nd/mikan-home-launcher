@@ -1,6 +1,6 @@
 # 調査した公開仕様と出典
 
-調査日: 2026-12-13
+調査日: 2026-12-14
 
 この資料は、ベースコードのライセンスと公開されているホーム画面の一般的な操作例を追跡できるようにするものです。公式画像・ロゴ・フォントや抽出素材をアプリ素材として利用する許諾を示すものではありません。Mikan Homeのベクター素材は本リポジトリで独自に作成します。
 
@@ -16,6 +16,12 @@ Xiaomiのサポートページは、ホーム画面の標準／Denseレイアウ
 
 都市検索にはOpen-Meteo Geocoding APIを使い、緯度・経度の検索結果をForecast APIへ渡して現在の気温と天気コードを取得します。[6] ウィジェットは都市名をユーザーから受け取り、端末の位置情報権限を要求しません。
 
+## Beta歌詞ウィジェット
+
+LRCLIBの安定APIでは、`GET /api/get` に曲名とアーティスト名を渡し、アルバム名と再生時間を加えると一致精度が上がります。再生時間の一致幅は概ね±2秒です。未一致時は`GET /api/search`で検索し、曲名・アーティスト名を照合します。[9] APIキーは不要ですが、アプリ名とプロジェクトURLを含むUser-Agentが必要です。429応答では`Retry-After`を尊重し、連続再試行しません。[9]
+
+歌詞BetaはAndroidの通知アクセスをユーザーが明示許可した後、SpotifyとApple Music for Androidの再生メディア情報を参照します。曲名、アーティスト名、取得できた場合はアルバム名と長さをLRCLIBへ送ります。音声自体や他アプリの通知文は歌詞検索へ送りません。
+
 ## Androidビルド環境
 
 プロジェクトは `compileSdk` をAndroid 17 QPR2のSDK 37.2に設定し、`targetSdk` は37を使います。[7] Android公式のSDK Manager資料は、導入するパッケージをSDK-style pathで指定すると説明しています。[8] CIでは `platforms;android-37.2` と、プロジェクトのBuild Tools指定 `build-tools;37.0.0` を導入します。
@@ -30,3 +36,4 @@ Xiaomiのサポートページは、ホーム画面の標準／Denseレイアウ
 [6]: https://open-meteo.com/en/docs/geocoding-api "Open-Meteo Geocoding API and Forecast API documentation"
 [7]: https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp "Android 17 QPR2 (SDK 37.2) and minorApiLevel build configuration"
 [8]: https://developer.android.com/tools/sdkmanager "Android SDK Manager package path documentation"
+[9]: https://lrclib.net/docs.md "LRCLIB API documentation: client identification, rate limits, lyrics lookup and search"

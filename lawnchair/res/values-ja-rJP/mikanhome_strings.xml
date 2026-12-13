@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Added by Mikan Home on 2026-12-14: Japanese strings for the beta lyrics widget. -->
+<resources>
+    <string name="mikanhome_lyrics_widget_description">SpotifyまたはApple Musicで再生中の曲の歌詞（ベータ）</string>
+    <string name="mikanhome_lyrics_service_name">Mikan Home 歌詞（ベータ）</string>
+    <string name="mikanhome_lyrics_setup_title">歌詞ウィジェットの設定（ベータ）</string>
+    <string name="mikanhome_lyrics_setup_privacy">通知へのアクセスを許可すると、SpotifyとApple Musicの再生中の曲情報だけを読み取ります。曲名、アーティスト名、アルバム名、再生時間を歌詞検索のためLRCLIBへ送信します。他のアプリの通知文は読み取りません。このアクセスはAndroidの設定からいつでも取り消せます。</string>
+    <string name="mikanhome_lyrics_enable_access">通知へのアクセス設定を開く</string>
+    <string name="mikanhome_lyrics_settings_unavailable">通知へのアクセス設定を開けませんでした</string>
+    <string name="mikanhome_lyrics_cancel">キャンセル</string>
+    <string name="mikanhome_lyrics_waiting">SpotifyまたはApple Musicで曲を再生してください</string>
+    <string name="mikanhome_lyrics_status_idle">Mikan Home 歌詞 · ベータ</string>
+    <string name="mikanhome_lyrics_status_loading">LRCLIBで歌詞を検索中…</string>
+    <string name="mikanhome_lyrics_status_synced">再生位置に同期した歌詞 · ベータ</string>
+    <string name="mikanhome_lyrics_status_plain">歌詞 · 再生位置には非同期</string>
+    <string name="mikanhome_lyrics_status_not_found">LRCLIBに一致する歌詞がありません</string>
+    <string name="mikanhome_lyrics_error_unavailable">LRCLIBに接続できません · 後でもう一度お試しください</string>
+</resources>

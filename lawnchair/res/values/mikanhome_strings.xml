@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modified by Mikan Home on 2026-12-13: original widget and app labels. -->
+<!-- Modified by Mikan Home on 2026-12-14: add beta lyrics widget labels alongside original widget strings. -->
 <resources>
     <string name="mikanhome_clock_widget_description">Mikan Home clock, date, and city weather</string>
     <string name="mikanhome_weather_set_city">Tap to set a city</string>
@@ -24,4 +24,18 @@
     <string name="mikanhome_superfolder_save">Save shortcuts</string>
     <string name="mikanhome_add_app">Set app</string>
     <string name="mikanhome_app_icon">App icon</string>
+    <string name="mikanhome_lyrics_widget_description">Beta synced lyrics for music playing in Spotify or Apple Music</string>
+    <string name="mikanhome_lyrics_service_name">Mikan Home Lyrics (Beta)</string>
+    <string name="mikanhome_lyrics_setup_title">Set up lyrics (Beta)</string>
+    <string name="mikanhome_lyrics_setup_privacy">Allow notification access to read only active media-session details from Spotify and Apple Music. Track title, artist, album, and duration are sent to LRCLIB to find lyrics. Notification text from other apps is ignored. You can revoke access in Android Settings at any time.</string>
+    <string name="mikanhome_lyrics_enable_access">Open notification access settings</string>
+    <string name="mikanhome_lyrics_settings_unavailable">Could not open notification access settings</string>
+    <string name="mikanhome_lyrics_cancel">Cancel</string>
+    <string name="mikanhome_lyrics_waiting">Play a track in Spotify or Apple Music</string>
+    <string name="mikanhome_lyrics_status_idle">Mikan Home Lyrics · Beta</string>
+    <string name="mikanhome_lyrics_status_loading">Finding lyrics on LRCLIB…</string>
+    <string name="mikanhome_lyrics_status_synced">Synced lyrics · Beta</string>
+    <string name="mikanhome_lyrics_status_plain">Lyrics · not time-synced</string>
+    <string name="mikanhome_lyrics_status_not_found">No matching lyrics on LRCLIB</string>
+    <string name="mikanhome_lyrics_error_unavailable">LRCLIB is unavailable · try another track later</string>
 </resources>

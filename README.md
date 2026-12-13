@@ -12,6 +12,7 @@ Mikan Home は Xiaomi と提携・承認・後援関係にない独立プロジ�
 
 ## 主な機能
 
+- **2.0.0-beta:** ホーム画面の「Mikan Home Lyrics (Beta)」Widgetで、SpotifyまたはApple Music（Android版）の再生曲情報からLRCLIBを検索し、同期歌詞は現在行の前後とともに再生位置へ追従して表示します。同期データがない場合は、通常歌詞を表示します。
 - 新規設定のホームグリッドは4列×6行です。アイコンは丸みのあるスクワークル形状とし、ホーム画面上のサイズは標準より約10%大きくしています。グリッドは設定から変更できます。
 - ホーム画面は複数ページに対応します。アプリ一覧のアイコンを長押しして、ホーム画面や別ページへドラッグして配置できます。
 - 付属の **Mikan Home Icons** は、電話、メッセージ、カメラ、写真、カレンダー、設定、ブラウザー、ファイル、メール、天気向けの独自ベクターアイコンを含みます。ランチャーと別のAPKです。
@@ -25,13 +26,17 @@ Mikan Home は Xiaomi と提携・承認・後援関係にない独立プロジ�
 
 各GitHub Actions実行では一時的な署名鍵を新しく作成します。同じリリースのAPK同士は署名が一致しますが、別実行で作成したAPKへ更新する場合は、既存アプリをアンインストールしてから新しいAPKを入れてください。署名鍵を固定した更新配布は設定していません。
 
+歌詞Widgetを追加するときに、Androidの「通知へのアクセス」で **Mikan Home Lyrics (Beta)** を許可してください。再生情報はSpotify (`com.spotify.music`) と Apple Music (`com.apple.android.music`) だけを対象にし、他アプリの通知文は歌詞機能で処理しません。通知アクセスはOS設定からいつでも取り消せます。
+
 ## 天気データとプライバシー
 
-都市名から座標を検索し、現在の気温と天気コードを取得するために [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api) と [Forecast API](https://open-meteo.com/en/docs) を利用します。端末の位置情報は読み取りません。入力した都市名と検索結果の座標は天気更新時にOpen-Meteoへ送られます。利用条件はOpen-Meteoの最新の規約を確認してください。
+都市名から座標を検索し、現在の気温と天気コードを取得するために [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api) と [Forecast API](https://open-meteo.com/en/docs) を利用します。端末の位置情報は読み取りません。入力した都市名と検索結果の座標は天気更新時にOpen-Meteoへ送られます。
+
+歌詞検索は [LRCLIB API](https://lrclib.net/docs) を使い、再生中の曲名、アーティスト名、利用可能な場合はアルバム名と再生時間を検索リクエストに含めます。音声データや再生履歴は送信しません。リクエストにはアプリ名を示すUser-Agentを付け、LRCLIBのレート制限応答では自動連続再試行をしません。歌詞はLRCLIBの収録状況とプレイヤーのMediaSession情報に依存し、未登録の曲や情報が取れない再生では表示されない場合があります。通信先の利用条件を確認してください。
 
 ## ビルド
 
-Lawnchair 16-dev のGradle wrapperを使います。必要な環境は JDK 21、Android SDK Platform 37.2 (`platforms;android-37.2`)、Build Tools 37.0.0 です。
+Lawnchair 16-dev のGradle wrapperを使います。必要な環境は JDK 21、Android SDK Platform 37.2 (`platforms;android-37.2`)、Build Tools 37.0.0 です。Beta APKのバージョンは `2.0.0-beta` です。
 
 ```bash
 ./gradlew assembleLawnWithQuickstepGithubRelease

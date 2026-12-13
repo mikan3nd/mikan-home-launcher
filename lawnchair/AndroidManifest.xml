@@ -224,11 +224,32 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/mikanhome_superfolder_info" />
         </receiver>
 
+        <!-- Mikan Home beta feature, 2026-12-14: user-authorized media metadata access for LRCLIB lyrics. -->
+        <service
+            android:name="app.lawnchair.widgets.MikanHomeLyricsListenerService"
+            android:label="@string/mikanhome_lyrics_service_name"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <receiver android:name="app.lawnchair.widgets.MikanHomeLyricsWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/mikanhome_lyrics_info" />
+        </receiver>
+
         <activity android:name="app.lawnchair.widgets.MikanHomeClockWeatherConfigActivity"
             android:exported="true" android:label="@string/mikanhome_weather_config_title"
             android:theme="@style/Theme.Lawnchair" />
         <activity android:name="app.lawnchair.widgets.MikanHomeFolderConfigActivity"
             android:exported="true" android:label="@string/mikanhome_superfolder_title"
+            android:theme="@style/Theme.Lawnchair" />
+        <activity android:name="app.lawnchair.widgets.MikanHomeLyricsConfigActivity"
+            android:exported="true" android:label="@string/mikanhome_lyrics_setup_title"
             android:theme="@style/Theme.Lawnchair" />
 
         <meta-data

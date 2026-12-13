@@ -155,7 +155,8 @@ android {
          * Lawnchair Launcher 16.0 Beta 1.0
          * see https://docs.lawnchair.app/developers/standards/development-workflow#versioning-scheme
          */
-        versionCode 16_00_02_01_00
+        // Mikan Home v2.0.0-beta, 2026-12-14: increment app version for the beta lyrics widget.
+        versionCode 16_00_02_01_01
         versionName "${versionDisplayName}"
         buildConfigField "String", "VERSION_DISPLAY_NAME", "\"${versionDisplayName}\""
         buildConfigField "String", "MAJOR_VERSION", "\"${majorVersion}\""
@@ -271,7 +272,8 @@ android {
         github {
             // Mikan Home change recorded 2026-12-13: independent package identity.
             applicationId 'io.github.mikan3nd.mikanhome'
-            versionName '1.0.0'
+            // Mikan Home v2 beta, 2026-12-14.
+            versionName '2.0.0-beta'
             dimension "channel"
         }
 
