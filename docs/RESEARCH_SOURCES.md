@@ -16,6 +16,10 @@ Xiaomiのサポートページは、ホーム画面の標準／Denseレイアウ
 
 都市検索にはOpen-Meteo Geocoding APIを使い、緯度・経度の検索結果をForecast APIへ渡して現在の気温と天気コードを取得します。[6] ウィジェットは都市名をユーザーから受け取り、端末の位置情報権限を要求しません。
 
+## Androidビルド環境
+
+プロジェクトは `compileSdk` をAndroid 17 QPR2のSDK 37.2に設定し、`targetSdk` は37を使います。[7] Android公式のSDK Manager資料は、導入するパッケージをSDK-style pathで指定すると説明しています。[8] CIでは `platforms;android-37.2` と、プロジェクトのBuild Tools指定 `build-tools;37.0.0` を導入します。
+
 ## References
 
 [1]: https://github.com/LawnchairLauncher/lawnchair/tree/16-dev "Lawnchair 16-dev source"
@@ -24,3 +28,5 @@ Xiaomiのサポートページは、ホーム画面の標準／Denseレイアウ
 [4]: https://www.mi.com/global/support/article/KA-33142/ "Xiaomi support article on widgets"
 [5]: https://www.mi.com/ae-en/hyperos/ "Xiaomi HyperOS 3 overview"
 [6]: https://open-meteo.com/en/docs/geocoding-api "Open-Meteo Geocoding API and Forecast API documentation"
+[7]: https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp "Android 17 QPR2 (SDK 37.2) and minorApiLevel build configuration"
+[8]: https://developer.android.com/tools/sdkmanager "Android SDK Manager package path documentation"
