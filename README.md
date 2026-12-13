@@ -4,9 +4,11 @@ Mikan Home は、Lawnchair 16-dev と Android Launcher3 を基盤に独自改変
 
 ## 独立性と素材の方針
 
-Mikan Home は Xiaomi と提携・承認・後援関係にない独立プロジェクトです。HyperOS および Xiaomi の名称・商標は各権利者に帰属します。本プロジェクトは、既存のホーム画面に見られる一般的な配置や操作パターンを参考にしながら、画面構成、配色、図形、アイコンを独自に設計しています。
+Mikan Home は Xiaomi と提携・承認・後援関係にない独立プロジェクトです。Xiaomi、MIUI、HyperOS の名称は参考対象を説明する目的でのみ記載し、それぞれの商標は各権利者に帰属します。独自のアプリ名、application ID、配色、画面構成、図形、アイコンを用い、Xiaomi公式アプリと誤認させる表示をしません。
 
-Xiaomi のロゴ、公式アイコン、フォント、壁紙、画面画像、抽出素材は同梱しません。アイコンとウィジェットの図形は、このリポジトリで作成したベクター素材です。独自名称・素材・実装は権利リスク低減のための措置であり、法的紛争が起きないことを保証するものではありません。
+本プロジェクトは Lawnchair 16-dev と Android Launcher3 を基盤にしています。Xiaomi純正ランチャーのAPK、コード、リソースは流用・同梱しません。Xiaomi、MIUI、HyperOS のロゴ、公式アイコン、フォント、壁紙、スクリーンショット、抽出素材も同梱しません。アイコンやウィジェットの図形は独自配色を使い、このリポジトリで作成したベクター素材です。
+
+既存ホーム画面の一般的な配置や操作パターンだけを参考にし、固有の画面画像や公式素材を複製しません。これらの方針は権利リスクを下げるためのもので、法的紛争が起きないことを保証するものではありません。
 
 ## 主な機能
 
@@ -29,7 +31,7 @@ Xiaomi のロゴ、公式アイコン、フォント、壁紙、画面画像、�
 
 ## ビルド
 
-Lawnchair 16-dev のGradle wrapperを使います。必要な環境は JDK 21、Android SDK Platform 37 extension 2、Build Tools 37.0.0 です。
+Lawnchair 16-dev のGradle wrapperを使います。必要な環境は JDK 21、Android SDK Platform 37.2 (`platforms;android-37.2`)、Build Tools 37.0.0 です。
 
 ```bash
 ./gradlew assembleLawnWithQuickstepGithubRelease
@@ -40,7 +42,9 @@ Lawnchair 16-dev のGradle wrapperを使います。必要な環境は JDK 21、
 
 ## ライセンスと帰属
 
-本リポジトリはLawnchairおよびAndroid Launcher3を基盤とし、複数のライセンス表示を含みます。上流の `LICENSE.txt` と既存の著作権表示はそのまま保持しています。各ファイルにあるライセンス表示を確認してください。GPL-3.0の上流ソース向けライセンス本文は `COPYING-GPL-3.0` に収録しています。新規作成したMikan Homeのコードとベクター素材は、各ファイルの SPDX 表示に従います。
+本リポジトリには複数のライセンスが適用されます。ファイルごとのライセンス表示と著作権表示を確認してください。上流から保持した `LICENSE.txt` は Apache License 2.0 の本文です。これは変更せず、各ソースファイルに元からある著作権、ライセンス、帰属表示も保持します。GPL-3.0が適用される上流ソース向けの本文は `COPYING-GPL-3.0` に収録しています。
+
+既存ソースを変更したファイルには、元の表示を残したうえで変更内容と日付を記載します。新しいソースファイルには、適用するライセンスを SPDX 表示で明記します。配布するAPKの対応ソースは、この公開リポジトリで確認できます。
 
 - [Lawnchair 16-dev](https://github.com/LawnchairLauncher/lawnchair/tree/16-dev)
 - [Lawnchair のライセンス本文](https://raw.githubusercontent.com/LawnchairLauncher/lawnchair/16-dev/LICENSE.txt)

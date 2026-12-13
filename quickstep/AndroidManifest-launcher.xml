@@ -31,18 +31,20 @@
     Refer comments around specific entries on how to extend individual components.
     -->
 
+    <!-- Mikan Home modification, 2026-12-13: use the independent launcher icon for this variant. -->
     <application
         android:name="app.lawnchair.LawnchairApp"
         android:backupAgent="com.android.launcher3.LauncherBackupAgent"
         android:fullBackupOnly="true"
         android:fullBackupContent="@xml/backupscheme"
         android:hardwareAccelerated="true"
-        android:icon="@drawable/ic_launcher_home"
+        android:icon="@mipmap/mikanhome_launcher"
         android:label="@string/derived_app_name"
         android:theme="@style/AppTheme"
         android:largeHeap="@bool/config_largeHeap"
         android:restoreAnyVersion="true"
-        android:supportsRtl="true" >
+        android:supportsRtl="true"
+        tools:replace="android:icon" >
 
         <!--
         Main launcher activity. When extending only change the name, and keep all the
