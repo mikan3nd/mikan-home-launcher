@@ -331,6 +331,6 @@ internal object MikanHomeLyricsState {
                 else -> 0L
             }
             (minutes * 60_000L + seconds * 1000L + fractionMs) to match.groupValues[4].trim()
-        }.sortedBy { it.first }
+        }.sortedBy { it.first }.toList()
     }
 }
