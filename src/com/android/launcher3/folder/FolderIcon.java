@@ -854,11 +854,49 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         setContentDescription(getAccessiblityTitle(title));
     }
 
+    /**
+     * In a 2x2 workspace folder, tapping one of the four visible preview icons launches that
+     * app directly. Tapping the folder surface still opens the normal folder view.
+     */
+    private boolean launchPreviewItemAt(float x, float y) {
+        if (isInAppDrawer() || mInfo.spanX < 2 || mInfo.spanY < 2 || mCoverDrawable != null) {
+            return false;
+        }
+
+        List<ItemInfo> previewItems = getPreviewItemsOnPage(0);
+        int count = Math.min(previewItems.size(), MAX_NUM_ITEMS_IN_PREVIEW);
+        for (int index = 0; index < count; index++) {
+            PreviewItemDrawingParams params =
+                    mPreviewItemManager.computePreviewItemDrawingParams(index, previewItems.size(),
+                            mTmpParams);
+            float left = mBackground.basePreviewOffsetX + params.transX;
+            float top = mBackground.basePreviewOffsetY + params.transY;
+            float size = mPreviewItemManager.getIntrinsicIconSize() * params.scale;
+            if (x < left || x > left + size || y < top || y > top + size) {
+                continue;
+            }
+
+            ItemInfo item = previewItems.get(index);
+            if (item instanceof WorkspaceItemInfo) {
+                WorkspaceItemInfo workspaceItem = (WorkspaceItemInfo) item;
+                return Launcher.getLauncher(getContext())
+                        .startActivitySafely(this, workspaceItem.intent, workspaceItem) != null;
+            }
+        }
+        return false;
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         if (event.getAction() == MotionEvent.ACTION_DOWN
                 && shouldIgnoreTouchDown(event.getX(), event.getY())) {
             return false;
+        }
+
+        if (event.getAction() == MotionEvent.ACTION_UP
+                && launchPreviewItemAt(event.getX(), event.getY())) {
+            mLongPressHelper.onTouchEvent(event);
+            return true;
         }
 
         // Call the superclass onTouchEvent first, because sometimes it changes the state to
