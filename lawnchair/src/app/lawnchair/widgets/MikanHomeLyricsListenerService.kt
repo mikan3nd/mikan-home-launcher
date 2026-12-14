@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Added by Mikan Home contributors on 2026-12-14: opt-in media metadata listener for the beta lyrics widget.
+// Modified by Mikan Home contributors on 2026-12-15: process media-session callbacks off the launcher UI thread.
 package app.lawnchair.widgets
 
 import android.app.Notification
@@ -12,7 +12,7 @@ import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Bundle
 import android.os.Handler
-import android.os.Looper
+import android.os.HandlerThread
 import android.os.SystemClock
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
@@ -28,8 +28,9 @@ class MikanHomeLyricsListenerService : NotificationListenerService() {
         val callback: MediaController.Callback,
     )
 
+    private lateinit var workerThread: HandlerThread
+    private lateinit var worker: Handler
     private val sessions = linkedMapOf<String, SessionEntry>()
-    private val handler = Handler(Looper.getMainLooper())
     private var currentKey: String = ""
 
     private val lyricTick = object : Runnable {
@@ -38,31 +39,53 @@ class MikanHomeLyricsListenerService : NotificationListenerService() {
         }
     }
 
+    override fun onCreate() {
+        super.onCreate()
+        workerThread = HandlerThread("MikanHomeLyricsListener").apply { start() }
+        worker = Handler(workerThread.looper)
+    }
+
     override fun onListenerConnected() {
         super.onListenerConnected()
-        if (!hasLyricsWidgets()) return
-        activeNotifications.orEmpty().forEach(::trackNotification)
-        publishCurrentTrack()
+        worker.post {
+            if (!hasLyricsWidgets()) return@post
+            activeNotifications.orEmpty().forEach(::trackNotification)
+            publishCurrentTrack()
+        }
     }
 
     override fun onListenerDisconnected() {
-        handler.removeCallbacks(lyricTick)
+        super.onListenerDisconnected()
+        worker.post { clearSessions() }
+    }
+
+    override fun onNotificationPosted(sbn: StatusBarNotification) {
+        worker.post {
+            trackNotification(sbn)
+            publishCurrentTrack()
+        }
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        worker.post {
+            sessions.remove(sbn.key)?.let { it.controller.unregisterCallback(it.callback) }
+            publishCurrentTrack()
+        }
+    }
+
+    override fun onDestroy() {
+        worker.post { clearSessions() }
+        workerThread.quitSafely()
+        super.onDestroy()
+    }
+
+    private fun clearSessions() {
+        worker.removeCallbacks(lyricTick)
         sessions.values.forEach { it.controller.unregisterCallback(it.callback) }
         sessions.clear()
         currentKey = ""
         MikanHomeLyricsState.clear(this)
         MikanHomeLyricsWidget.refreshAll(this)
-        super.onListenerDisconnected()
-    }
-
-    override fun onNotificationPosted(sbn: StatusBarNotification) {
-        trackNotification(sbn)
-        publishCurrentTrack()
-    }
-
-    override fun onNotificationRemoved(sbn: StatusBarNotification) {
-        sessions.remove(sbn.key)?.let { it.controller.unregisterCallback(it.callback) }
-        publishCurrentTrack()
     }
 
     private fun trackNotification(sbn: StatusBarNotification) {
@@ -88,12 +111,12 @@ class MikanHomeLyricsListenerService : NotificationListenerService() {
         }
         val entry = SessionEntry(controller, sbn, SystemClock.elapsedRealtime(), callback)
         sessions[sbn.key] = entry
-        controller.registerCallback(callback, handler)
+        controller.registerCallback(callback, worker)
     }
 
     private fun publishCurrentTrack() {
         if (!hasLyricsWidgets()) {
-            handler.removeCallbacks(lyricTick)
+            worker.removeCallbacks(lyricTick)
             return
         }
         val selected = sessions.values
@@ -103,7 +126,7 @@ class MikanHomeLyricsListenerService : NotificationListenerService() {
                     .thenBy { it.lastChangedAt },
             )
         if (selected == null) {
-            handler.removeCallbacks(lyricTick)
+            worker.removeCallbacks(lyricTick)
             if (currentKey.isNotEmpty()) {
                 currentKey = ""
                 MikanHomeLyricsState.clear(this)
@@ -152,10 +175,10 @@ class MikanHomeLyricsListenerService : NotificationListenerService() {
             MikanHomeLyricsWidget.refreshAll(this)
         }
 
-        handler.removeCallbacks(lyricTick)
+        worker.removeCallbacks(lyricTick)
         val lyricState = MikanHomeLyricsState.read(this)
         if (isPlaying && (lyricState.syncedLyrics.isNotBlank() || lyricState.lyricsLoading)) {
-            handler.postDelayed(lyricTick, LYRIC_REFRESH_MS)
+            worker.postDelayed(lyricTick, LYRIC_REFRESH_MS)
         }
         selected.lastChangedAt = SystemClock.elapsedRealtime()
     }
@@ -174,8 +197,7 @@ class MikanHomeLyricsListenerService : NotificationListenerService() {
     private fun isSupportedPlayer(packageName: String): Boolean = packageName in SUPPORTED_PLAYERS
 
     @Suppress("DEPRECATION")
-    private fun mediaToken(extras: Bundle?): MediaSession.Token? =
-        extras?.getParcelable(Notification.EXTRA_MEDIA_SESSION) as? MediaSession.Token
+    private fun mediaToken(extras: Bundle?): MediaSession.Token? = extras?.getParcelable(Notification.EXTRA_MEDIA_SESSION) as? MediaSession.Token
 
     companion object {
         private const val LYRIC_REFRESH_MS = 2000L

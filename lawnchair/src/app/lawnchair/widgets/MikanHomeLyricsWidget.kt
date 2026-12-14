@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Added by Mikan Home contributors on 2026-12-14: beta LRCLIB lyrics widget for Spotify and Apple Music metadata.
+// Modified by Mikan Home contributors on 2026-12-15: finish lyrics lookup and widget refresh off the UI thread.
 package app.lawnchair.widgets
 
 import android.app.PendingIntent
@@ -8,8 +9,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.os.Handler
-import android.os.Looper
 import android.os.SystemClock
 import android.widget.RemoteViews
 import com.android.launcher3.R
@@ -95,11 +94,9 @@ class MikanHomeLyricsWidget : AppWidgetProvider() {
                 val result = runCatching {
                     lookupLyrics(title, artist, album, durationMs)
                 }.getOrElse { LookupResult(error = context.getString(R.string.mikanhome_lyrics_error_unavailable)) }
-                Handler(Looper.getMainLooper()).post {
-                    if (!MikanHomeLyricsState.isCurrent(context, trackKey)) return@post
-                    MikanHomeLyricsState.saveLyrics(context, trackKey, result.syncedLyrics, result.plainLyrics, result.error)
-                    refreshAll(context)
-                }
+                if (!MikanHomeLyricsState.isCurrent(context, trackKey)) return@thread
+                MikanHomeLyricsState.saveLyrics(context, trackKey, result.syncedLyrics, result.plainLyrics, result.error)
+                refreshAll(context)
             }
         }
 
@@ -215,7 +212,9 @@ internal object MikanHomeLyricsState {
             if (synced.isNotEmpty()) {
                 val currentPosition = if (playing) {
                     positionMs + ((SystemClock.elapsedRealtime() - positionTime).coerceAtLeast(0L) * speed).toLong()
-                } else positionMs
+                } else {
+                    positionMs
+                }
                 val current = synced.indexOfLast { it.first <= currentPosition }.coerceAtLeast(0)
                 return Triple(
                     synced.getOrNull(current - 1)?.second.orEmpty(),
@@ -315,11 +314,9 @@ internal object MikanHomeLyricsState {
             .apply()
     }
 
-    fun wasAttempted(context: Context, key: String): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_ATTEMPTED, "") == key
+    fun wasAttempted(context: Context, key: String): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_ATTEMPTED, "") == key
 
-    fun isCurrent(context: Context, key: String): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_TRACK, "") == key
+    fun isCurrent(context: Context, key: String): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_TRACK, "") == key
 
     fun clear(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
