@@ -105,6 +105,7 @@ jobs:
         with:
           tag_name: ${{ env.release_tag }}
           name: Mikan Home v2.0.1-beta (${{ github.run_number }}-${{ github.run_attempt }})
+          prerelease: true
           body: |
             Beta release: signed Mikan Home 2.0.1-beta launcher and optional icon-pack APKs built from `${{ github.sha }}`.
 
