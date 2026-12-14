@@ -15,12 +15,9 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.ProgressBar
 import android.widget.TextView
-import androidx.lifecycle.lifecycleScope
 import com.android.launcher3.R
 import java.util.Locale
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlin.concurrent.thread
 
 /** Lets the user select up to four launcher activities for a direct-launch 2x2 widget. */
 class MikanHomeFolderConfigActivity : Activity() {
@@ -94,8 +91,8 @@ class MikanHomeFolderConfigActivity : Activity() {
     }
 
     private fun loadActivities() {
-        lifecycleScope.launch {
-            val activities = withContext(Dispatchers.IO) {
+        thread(name = "MikanHomeAppPicker") {
+            val activities = runCatching {
                 val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                 packageManager.queryIntentActivities(launcherIntent, 0)
                     .asSequence()
@@ -110,12 +107,15 @@ class MikanHomeFolderConfigActivity : Activity() {
                     .distinctBy { it.component.flattenToString() }
                     .sortedBy { it.label.lowercase(Locale.getDefault()) }
                     .toList()
+            }.getOrDefault(emptyList())
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                choices = activities
+                val adapter = appList.adapter as ArrayAdapter<String>
+                adapter.addAll(activities.map(AppChoice::label))
+                loadingIndicator.visibility = View.GONE
+                saveButton.isEnabled = true
             }
-            choices = activities
-            val adapter = appList.adapter as ArrayAdapter<String>
-            adapter.addAll(activities.map(AppChoice::label))
-            loadingIndicator.visibility = View.GONE
-            saveButton.isEnabled = true
         }
     }
 
