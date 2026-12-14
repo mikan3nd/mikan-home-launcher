@@ -52,7 +52,6 @@ class MikanHomeLyricsListenerService : NotificationListenerService() {
         currentKey = ""
         MikanHomeLyricsState.clear(this)
         MikanHomeLyricsWidget.refreshAll(this)
-        MikanHomeWidgetStackWidget.refreshAll(this)
         super.onListenerDisconnected()
     }
 
@@ -109,7 +108,6 @@ class MikanHomeLyricsListenerService : NotificationListenerService() {
                 currentKey = ""
                 MikanHomeLyricsState.clear(this)
                 MikanHomeLyricsWidget.refreshAll(this)
-        MikanHomeWidgetStackWidget.refreshAll(this)
             }
             return
         }
@@ -152,7 +150,6 @@ class MikanHomeLyricsListenerService : NotificationListenerService() {
             MikanHomeLyricsWidget.fetchLyrics(this, trackKey, title, artist, album, duration)
         } else {
             MikanHomeLyricsWidget.refreshAll(this)
-        MikanHomeWidgetStackWidget.refreshAll(this)
         }
 
         handler.removeCallbacks(lyricTick)

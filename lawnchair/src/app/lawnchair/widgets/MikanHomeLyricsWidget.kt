@@ -29,9 +29,16 @@ class MikanHomeLyricsWidget : AppWidgetProvider() {
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
-        val remainingIds = AppWidgetManager.getInstance(context)
-            .getAppWidgetIds(ComponentName(context, MikanHomeLyricsWidget::class.java))
-        if (remainingIds.isEmpty()) MikanHomeLyricsState.clear(context)
+        val manager = AppWidgetManager.getInstance(context)
+        val remainingIds = manager.getAppWidgetIds(
+            ComponentName(context, MikanHomeLyricsWidget::class.java),
+        )
+        val remainingStackIds = manager.getAppWidgetIds(
+            ComponentName(context, MikanHomeWidgetStackWidget::class.java),
+        )
+        if (remainingIds.isEmpty() && remainingStackIds.isEmpty()) {
+            MikanHomeLyricsState.clear(context)
+        }
         super.onDeleted(context, appWidgetIds)
     }
 
@@ -40,6 +47,7 @@ class MikanHomeLyricsWidget : AppWidgetProvider() {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, MikanHomeLyricsWidget::class.java))
             ids.forEach { updateWidget(context, manager, it) }
+            MikanHomeWidgetStackWidget.refreshAll(context)
         }
 
         private fun updateWidget(context: Context, manager: AppWidgetManager, widgetId: Int) {
