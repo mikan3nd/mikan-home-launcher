@@ -1,0 +1,26 @@
+name: Generate Keystore
+
+on:
+  workflow_dispatch:
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate Keystore and Base64
+        env:
+          ALIAS: ${{ secrets.ALIAS }}
+          STORE_PASS: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          keytool -genkey -v -keystore mikan.jks -keyalg RSA -keysize 2048 -validity 10000 -alias "$ALIAS" -storepass "$STORE_PASS" -keypass "$KEY_PASS" -dname "CN=mikan3nd, OU=Dev, O=MikanHome, L=Tokyo, S=Tokyo, C=JP"
+          base64 -w 0 mikan.jks > key_base64.txt
+
+      - name: Upload Keystore Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: secret-keystore
+          path: |
+            mikan.jks
+            key_base64.txt
+          retention-days: 1
