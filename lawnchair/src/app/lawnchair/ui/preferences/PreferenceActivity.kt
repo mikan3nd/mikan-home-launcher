@@ -52,7 +52,11 @@ class PreferenceActivity : ComponentActivity() {
                 EdgeToEdge()
                 Preferences(
                     windowSizeClass = calculateWindowSizeClass(this),
-                    displayFeatures = calculateDisplayFeatures(this),
+                    displayFeatures = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                        calculateDisplayFeatures(this)
+                    } else {
+                        emptyList()
+                    },
                     startDestination = initialRoute,
                     intent = intent,
                 )
