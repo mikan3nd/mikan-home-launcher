@@ -1,5 +1,5 @@
-# Modified by Mikan Home contributors on 2026-12-14: sign beta APKs with the persistent GitHub Secrets keystore.
-name: Build and publish Mikan Home v2.0.2 beta APKs
+# Modified by Mikan Home contributors on 2026-12-14: publish signed Mikan Home v3.0.0 as a stable release.
+name: Build and publish Mikan Home v3.0.0
 
 on:
   push:
@@ -108,9 +108,6 @@ jobs:
 
       - name: Verify APK signatures and prepare release assets
         shell: bash
-        env:
-          RUN_NUMBER: ${{ github.run_number }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           set -euo pipefail
           mapfile -t launcher_apks < <(find build/outputs/apk -type f -name '*.apk' -print | sort)
@@ -124,32 +121,38 @@ jobs:
           fi
 
           mkdir -p "$GITHUB_WORKSPACE/release-assets"
+          expected_cert_sha256="1654db04468830195baf0034d70ecf9da75318270e9e821734d1a45dbb7a5bde"
           for apk in "${launcher_apks[0]}" "${icon_apks[0]}"; do
-            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$apk"
+            verification="$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$apk")"
+            printf '%s\n' "$verification"
+            signer_sha256="$(printf '%s\n' "$verification" | awk -F': ' '/V2 Signer: certificate SHA-256 digest:/ { print tolower($2); exit }')"
+            if [[ "$signer_sha256" != "$expected_cert_sha256" ]]; then
+              printf 'Unexpected signing certificate for %s\nExpected: %s\nActual: %s\n' \
+                "$apk" "$expected_cert_sha256" "${signer_sha256:-missing}" >&2
+              exit 1
+            fi
           done
 
-          launcher_name="Mikan-Home-v2.0.2-beta-${RUN_NUMBER}-${RUN_ATTEMPT}.apk"
-          icons_name="Mikan-Home-Icons-v2.0.2-beta-${RUN_NUMBER}-${RUN_ATTEMPT}.apk"
+          launcher_name="Mikan-Home-v3.0.0.apk"
+          icons_name="Mikan-Home-Icons-v3.0.0.apk"
           cp "${launcher_apks[0]}" "$GITHUB_WORKSPACE/release-assets/$launcher_name"
           cp "${icon_apks[0]}" "$GITHUB_WORKSPACE/release-assets/$icons_name"
           (cd "$GITHUB_WORKSPACE/release-assets" && sha256sum "$launcher_name" "$icons_name" > SHA256SUMS.txt)
-          printf 'release_tag=v2.0.2-beta-%s-%s\n' "$RUN_NUMBER" "$RUN_ATTEMPT" >> "$GITHUB_ENV"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ env.release_tag }}
-          name: Mikan Home v2.0.2-beta (${{ github.run_number }}-${{ github.run_attempt }})
-          prerelease: true
+          tag_name: v3.0.0
+          name: Mikan Home v3.0.0
+          prerelease: false
+          make_latest: true
           body: |
-            Beta release: signed Mikan Home 2.0.2-beta launcher and optional icon-pack APKs built from `${{ github.sha }}`.
+            Stable release: signed Mikan Home v3.0.0 launcher and optional icon-pack APKs built from `${{ github.sha }}`.
 
             Highlights: real 2x2 resizable workspace folders, a switchable clock/weather/lyrics widget, a five-icon default dock, a visible no-drawer home layout option, and refined translucent widget surfaces.
 
-            This is a beta. Device-specific gestures, Quickstep integration and Android 17 behavior still require hands-on testing.
-
             Install `Mikan-Home` to use the launcher. Install `Mikan-Home-Icons` separately to apply the bundled original icon set from Mikan Home Settings → General → Icon pack. `SHA256SUMS.txt` lists the asset checksums.
 
-            This build uses the repository's persistent release signing key, so subsequent releases can update the same installation. If migrating from an earlier release signed with a temporary key, uninstall that older copy before installing this release.
+            This official release is signed with the repository's persistent key. The certificate fingerprint is checked during CI signing verification. If migrating from an older release signed with a temporary key, uninstall that copy first; later releases using this key can update the installation normally.
           files: release-assets/*
           fail_on_unmatched_files: true
