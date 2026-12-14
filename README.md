@@ -29,7 +29,7 @@ Mikan Home は Xiaomi と提携・承認・後援関係にない独立プロジ�
 
 [GitHub Releases](https://github.com/mikan3nd/mikan-home-launcher/releases) から `Mikan-Home` APKを入手してください。アイコンパックを使う場合は、同じリリースの `Mikan-Home-Icons` APKもインストールします。ランチャーの「一般設定」→「アイコンパック」から適用できます。
 
-各GitHub Actions実行では一時的な署名鍵を新しく作成します。同じリリースのAPK同士は署名が一致しますが、別実行で作成したAPKへ更新する場合は、既存アプリをアンインストールしてから新しいAPKを入れてください。署名鍵を固定した更新配布は設定していません。
+GitHub ActionsはGitHub Secretsに登録した固定の署名鍵を使い、ランチャーとアイコンパックのAPKに署名します。以前の一時鍵で署名したAPKから移行するときは、最初の一度だけ旧版をアンインストールしてください。その後のReleaseは同じアプリへ上書き更新できます。
 
 歌詞Widgetを追加するときに、Androidの「通知へのアクセス」で **Mikan Home Lyrics (Beta)** を許可してください。再生情報はSpotify (`com.spotify.music`) と Apple Music (`com.apple.android.music`) だけを対象にし、他アプリの通知文は歌詞機能で処理しません。通知アクセスはOS設定からいつでも取り消せます。
 

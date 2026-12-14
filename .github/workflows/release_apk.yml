@@ -1,4 +1,4 @@
-# Modified by Mikan Home contributors on 2026-12-14: publish the v2.0.1 beta launcher and icon-pack APKs.
+# Modified by Mikan Home contributors on 2026-12-14: sign beta APKs with the persistent GitHub Secrets keystore.
 name: Build and publish Mikan Home v2.0.2 beta APKs
 
 on:
@@ -45,31 +45,66 @@ jobs:
           set -o pipefail
           "$sdkmanager" --sdk_root="$sdk_root" "platforms;android-37.2" "build-tools;37.0.0"
 
-      # Verified on 2026-12-13 against Gradle 9.9.4, JDK 21 and Android API 37.2 (minorApiLevel = 2).
-      - name: Create temporary release signing key
+      - name: Decode release keystore and configure signing
         shell: bash
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PATH: ${{ runner.temp }}/mikanhome-release.jks
         run: |
           set -euo pipefail
-          KEY_PASSWORD="$(openssl rand -hex 24)"
-          keytool -genkeypair -v \
-            -keystore "$GITHUB_WORKSPACE/release-key.jks" \
-            -storepass "$KEY_PASSWORD" \
-            -keypass "$KEY_PASSWORD" \
-            -alias mikanhome-release \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Mikan Home Release, OU=CI, O=Mikan Home, C=JP" \
-            -noprompt
-          {
-            printf 'storeFile=release-key.jks\n'
-            printf 'storePassword=%s\n' "$KEY_PASSWORD"
-            printf 'keyAlias=mikanhome-release\n'
-            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
-          } > "$GITHUB_WORKSPACE/keystore.properties"
+          for secret_name in SIGNING_KEY ALIAS KEY_STORE_PASSWORD KEY_PASSWORD; do
+            if [[ -z "${!secret_name:-}" ]]; then
+              echo "Required GitHub Actions secret is missing: $secret_name" >&2
+              exit 1
+            fi
+          done
+
+          umask 077
+          keystore_path="$RUNNER_TEMP/mikanhome-release.jks"
+          printf '%s' "$SIGNING_KEY" | base64 --decode > "$keystore_path"
+          test -s "$keystore_path"
+
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          def escape(value):
+              output = []
+              for char in value:
+                  code = ord(char)
+                  if char == "\\": output.append("\\\\")
+                  elif char == "\t": output.append("\\t")
+                  elif char == "\n": output.append("\\n")
+                  elif char == "\r": output.append("\\r")
+                  elif char == "\f": output.append("\\f")
+                  elif char in "=:#! ": output.append("\\" + char)
+                  elif code < 0x20 or code > 0x7e:
+                      utf16 = char.encode("utf-16-be")
+                      output.extend(f"\\u{int.from_bytes(utf16[i:i + 2], 'big'):04x}" for i in range(0, len(utf16), 2))
+                  else: output.append(char)
+              return "".join(output)
+
+          values = {
+              "storeFile": os.environ["KEYSTORE_PATH"],
+              "storePassword": os.environ["KEY_STORE_PASSWORD"],
+              "keyAlias": os.environ["ALIAS"],
+              "keyPassword": os.environ["KEY_PASSWORD"],
+          }
+          target = Path(os.environ["GITHUB_WORKSPACE"]) / "keystore.properties"
+          target.write_text("".join(f"{key}={escape(value)}\n" for key, value in values.items()), encoding="ascii")
+          target.chmod(0o600)
+          PY
 
       - name: Build signed release APKs
         run: ./gradlew --no-daemon assembleLawnWithQuickstepGithubRelease :mikanhome-icons:assembleRelease
+
+      - name: Remove signing materials
+        if: always()
+        shell: bash
+        run: rm -f "$GITHUB_WORKSPACE/keystore.properties" "$RUNNER_TEMP/mikanhome-release.jks"
 
       - name: Verify APK signatures and prepare release assets
         shell: bash
@@ -115,6 +150,6 @@ jobs:
 
             Install `Mikan-Home` to use the launcher. Install `Mikan-Home-Icons` separately to apply the bundled original icon set from Mikan Home Settings → General → Icon pack. `SHA256SUMS.txt` lists the asset checksums.
 
-            CI creates a new temporary signing certificate for each run. Uninstall a previous run's APKs before installing these APKs; APKs from different runs cannot update one another without uninstalling because their signing certificates differ.
+            This build uses the repository's persistent release signing key, so subsequent releases can update the same installation. If migrating from an earlier release signed with a temporary key, uninstall that older copy before installing this release.
           files: release-assets/*
           fail_on_unmatched_files: true
