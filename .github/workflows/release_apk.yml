@@ -1,5 +1,5 @@
-# Modified by Mikan Home contributors on 2026-12-15: publish signed Mikan Home v3.0.1 with UI-stall fixes.
-name: Build and publish Mikan Home v3.0.1
+# Modified by Mikan Home contributors on 2026-12-15: publish signed Mikan Home v3.1.0 with manual weather refresh.
+name: Build and publish Mikan Home v3.1.0
 
 on:
   push:
@@ -133,8 +133,8 @@ jobs:
             fi
           done
 
-          launcher_name="Mikan-Home-v3.0.1.apk"
-          icons_name="Mikan-Home-Icons-v3.0.1.apk"
+          launcher_name="Mikan-Home-v3.1.0.apk"
+          icons_name="Mikan-Home-Icons-v3.1.0.apk"
           cp "${launcher_apks[0]}" "$GITHUB_WORKSPACE/release-assets/$launcher_name"
           cp "${icon_apks[0]}" "$GITHUB_WORKSPACE/release-assets/$icons_name"
           (cd "$GITHUB_WORKSPACE/release-assets" && sha256sum "$launcher_name" "$icons_name" > SHA256SUMS.txt)
@@ -142,14 +142,14 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.0.1
-          name: Mikan Home v3.0.1
+          tag_name: v3.1.0
+          name: Mikan Home v3.1.0
           prerelease: false
           make_latest: true
           body: |
-            Stable release: signed Mikan Home v3.0.1 launcher and optional icon-pack APKs built from `${{ github.sha }}`.
+            Stable release: signed Mikan Home v3.1.0 launcher and optional icon-pack APKs built from `${{ github.sha }}`.
 
-            Fixes UI stalls by moving live media-session and lyrics processing off the launcher UI thread. The large-folder app picker now queries installed activities in the background and renders rows on demand.
+            The clock-and-weather widget now has a dedicated manual refresh button. Requests run in the background, and older responses cannot replace a newer result.
 
             Highlights: real 2x2 resizable workspace folders, a switchable clock/weather/lyrics widget, a five-icon default dock, a visible no-drawer home layout option, and refined translucent widget surfaces.
 

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modified by Mikan Home on 2026-12-13: Japanese strings for original widgets. -->
+<!-- Modified by Mikan Home on 2026-12-15: add accessibility label for manual weather refresh. -->
 <resources>
     <string name="mikanhome_clock_widget_description">Mikan Home 時計・日付・都市の天気</string>
     <string name="mikanhome_weather_set_city">タップして都市を設定</string>
+    <string name="mikanhome_weather_refresh">天気を更新</string>
     <string name="mikanhome_weather_loading">%1$s の天気を取得中…</string>
     <string name="mikanhome_weather_unavailable">天気を取得できません · %1$s</string>
     <string name="mikanhome_weather_city_not_found">都市が見つかりません · %1$s</string>

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modified by Mikan Home on 2026-12-14: add beta lyrics widget labels alongside original widget strings. -->
+<!-- Modified by Mikan Home on 2026-12-15: add accessibility label for manual weather refresh. -->
 <resources>
     <string name="mikanhome_clock_widget_description">Mikan Home clock, date, and city weather</string>
     <string name="mikanhome_weather_set_city">Tap to set a city</string>
+    <string name="mikanhome_weather_refresh">Refresh weather now</string>
     <string name="mikanhome_weather_loading">Loading weather for %1$s…</string>
     <string name="mikanhome_weather_unavailable">Weather unavailable · %1$s</string>
     <string name="mikanhome_weather_city_not_found">City not found · %1$s</string>

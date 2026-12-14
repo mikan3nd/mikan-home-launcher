@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modified by Mikan Home on 2026-12-13: original clock-left and weather-right widget layout. -->
+<!-- Modified by Mikan Home on 2026-12-15: add an accessible manual weather-refresh control. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -47,11 +48,28 @@
         android:gravity="center"
         android:orientation="vertical">
 
-        <ImageView
-            android:layout_width="40dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="40dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/mikanhome_widget_weather_symbol" />
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/mikanhome_widget_weather_symbol" />
+
+            <ImageButton
+                android:id="@+id/widget_weather_refresh"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/mikanhome_weather_refresh"
+                android:padding="7dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/mikanhome_widget_weather_refresh" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/widget_weather"

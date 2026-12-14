@@ -16,9 +16,9 @@ android {
         applicationId "io.github.mikan3nd.mikanhome.icons"
         minSdk 26
         targetSdk 37
-        // Mikan Home v3.0.1 stable release, 2026-12-15.
-        versionCode 4
-        versionName "3.0.1"
+        // Mikan Home v3.1.0 stable release, 2026-12-15.
+        versionCode 5
+        versionName "3.1.0"
     }
 
     signingConfigs {

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by Mikan Home contributors on 2026-12-13: original clock, date, and opt-in city weather widget.
+// Modified by Mikan Home contributors on 2026-12-15: add accessible manual weather refresh with stale-response protection.
 package app.lawnchair.widgets
 
 import android.app.PendingIntent
@@ -19,6 +20,8 @@ import java.nio.charset.StandardCharsets
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
 import org.json.JSONObject
 
@@ -29,26 +32,53 @@ class MikanHomeClockWeatherWidget : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action in refreshActions) {
-            val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(ComponentName(context, javaClass))
-            onUpdate(context, manager, ids)
+        when (intent.action) {
+            ACTION_REFRESH_WEATHER -> {
+                val widgetId = intent.getIntExtra(
+                    AppWidgetManager.EXTRA_APPWIDGET_ID,
+                    AppWidgetManager.INVALID_APPWIDGET_ID,
+                )
+                if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+                val manager = AppWidgetManager.getInstance(context)
+                val city = cityFor(context, widgetId)
+                if (city.isBlank()) {
+                    updateWidget(context, manager, widgetId)
+                    return
+                }
+                renderWidget(
+                    context,
+                    manager,
+                    widgetId,
+                    city,
+                    context.getString(R.string.mikanhome_weather_loading, city),
+                    isRefreshing = true,
+                )
+                refreshWeather(context, manager, widgetId, city)
+            }
+
+            in refreshActions -> {
+                val manager = AppWidgetManager.getInstance(context)
+                val ids = manager.getAppWidgetIds(ComponentName(context, javaClass))
+                onUpdate(context, manager, ids)
+            }
         }
     }
 
     companion object {
         private const val PREFS = "mikan_home_widget_settings"
         private const val CITY_PREFIX = "weather_city_"
+        private const val ACTION_REFRESH_WEATHER = "io.github.mikan3nd.mikanhome.action.REFRESH_WEATHER"
+        private const val WEATHER_REFRESH_REQUEST_OFFSET = 200000
+        private val refreshGenerations = ConcurrentHashMap<Int, AtomicLong>()
         private val refreshActions = setOf(
             Intent.ACTION_DATE_CHANGED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
         )
 
-        fun cityFor(context: Context, widgetId: Int): String =
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getString(CITY_PREFIX + widgetId, "")
-                .orEmpty()
+        fun cityFor(context: Context, widgetId: Int): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(CITY_PREFIX + widgetId, "")
+            .orEmpty()
 
         fun saveCity(context: Context, widgetId: Int, city: String) {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -57,18 +87,36 @@ class MikanHomeClockWeatherWidget : AppWidgetProvider() {
         }
 
         fun updateWidget(context: Context, manager: AppWidgetManager, widgetId: Int) {
+            val city = cityFor(context, widgetId)
+            renderWidget(
+                context,
+                manager,
+                widgetId,
+                city,
+                if (city.isBlank()) {
+                    context.getString(R.string.mikanhome_weather_set_city)
+                } else {
+                    context.getString(R.string.mikanhome_weather_loading, city)
+                },
+                isRefreshing = city.isNotBlank(),
+            )
+            if (city.isNotBlank()) refreshWeather(context, manager, widgetId, city)
+        }
+
+        private fun renderWidget(
+            context: Context,
+            manager: AppWidgetManager,
+            widgetId: Int,
+            city: String,
+            weatherText: String,
+            isRefreshing: Boolean,
+        ) {
             val views = RemoteViews(context.packageName, R.layout.widget_mikanhome_clock_weather)
             views.setTextViewText(
                 R.id.widget_date,
                 DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault()).format(Date()),
             )
-            val city = cityFor(context, widgetId)
-            views.setTextViewText(
-                R.id.widget_weather,
-                if (city.isBlank()) context.getString(R.string.mikanhome_weather_set_city)
-                else context.getString(R.string.mikanhome_weather_loading, city),
-            )
-
+            views.setTextViewText(R.id.widget_weather, weatherText)
             val configureIntent = Intent(context, MikanHomeClockWeatherConfigActivity::class.java)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -79,8 +127,27 @@ class MikanHomeClockWeatherWidget : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             views.setOnClickPendingIntent(R.id.widget_weather, configurePendingIntent)
+            val refreshPendingIntent = if (city.isBlank()) {
+                PendingIntent.getActivity(
+                    context,
+                    widgetId + WEATHER_REFRESH_REQUEST_OFFSET,
+                    configureIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+            } else {
+                val refreshIntent = Intent(context, MikanHomeClockWeatherWidget::class.java)
+                    .setAction(ACTION_REFRESH_WEATHER)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                PendingIntent.getBroadcast(
+                    context,
+                    widgetId + WEATHER_REFRESH_REQUEST_OFFSET,
+                    refreshIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+            }
+            views.setOnClickPendingIntent(R.id.widget_weather_refresh, refreshPendingIntent)
+            views.setBoolean(R.id.widget_weather_refresh, "setEnabled", !isRefreshing)
             manager.updateAppWidget(widgetId, views)
-            if (city.isNotBlank()) refreshWeather(context, manager, widgetId, city)
         }
 
         private fun refreshWeather(
@@ -89,34 +156,19 @@ class MikanHomeClockWeatherWidget : AppWidgetProvider() {
             widgetId: Int,
             city: String,
         ) {
+            val generation = refreshGenerations.computeIfAbsent(widgetId) { AtomicLong() }.incrementAndGet()
             thread(name = "MikanHomeWeather") {
                 val weatherText = runCatching { fetchWeather(context, city) }
                     .getOrElse { context.getString(R.string.mikanhome_weather_unavailable, city) }
                 Handler(Looper.getMainLooper()).post {
+                    if (refreshGenerations[widgetId]?.get() != generation) return@post
                     if (cityFor(context, widgetId) != city) return@post
-                    val views = RemoteViews(context.packageName, R.layout.widget_mikanhome_clock_weather)
-                    views.setTextViewText(
-                        R.id.widget_date,
-                        DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault()).format(Date()),
-                    )
-                    views.setTextViewText(R.id.widget_weather, weatherText)
-                    val configureIntent = Intent(context, MikanHomeClockWeatherConfigActivity::class.java)
-                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    val pendingIntent = PendingIntent.getActivity(
-                        context,
-                        widgetId,
-                        configureIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                    )
-                    views.setOnClickPendingIntent(R.id.widget_weather, pendingIntent)
-                    manager.updateAppWidget(widgetId, views)
+                    renderWidget(context, manager, widgetId, city, weatherText, isRefreshing = false)
                 }
             }
         }
 
-        internal fun fetchWeatherForStack(context: Context, city: String): String =
-            fetchWeather(context, city)
+        internal fun fetchWeatherForStack(context: Context, city: String): String = fetchWeather(context, city)
 
         private fun fetchWeather(context: Context, city: String): String {
             val encodedCity = URLEncoder.encode(city, StandardCharsets.UTF_8.name())

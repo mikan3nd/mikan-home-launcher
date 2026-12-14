@@ -12,6 +12,7 @@ Mikan Home は Xiaomi と提携・承認・後援関係にない独立プロジ�
 
 ## 主な機能
 
+- **3.1.0:** 時計・天気ウィジェットに専用の更新ボタンを追加しました。都市を変更せずに天気を再取得でき、連続操作で古い結果が新しい表示を上書きしないようにしています。
 - **3.0.1:** 歌詞通知リスナーのMediaSession処理を専用バックグラウンドスレッドへ移し、再生中もランチャーや設定画面のUIスレッドを塞がないようにしました。大型フォルダのアプリ選択画面もバックグラウンド検索と仮想化リストに変更しました。
 - **3.0.0:** ホーム画面のフォルダを長押しし、「大型フォルダにする」を選ぶと2×2に拡大できます。配置先に空きセルがない場合は変更せず、必要なスペースを案内します。再度長押しすれば1×1に戻せます。
 - **3.0.0:** 「Mikan Home Stack」ウィジェットで時計・都市別天気・再生中の歌詞を切り替えられます。ウィジェット内の切り替えボタンをタップしてください。歌詞には既存の通知アクセス許可が必要です。
@@ -42,7 +43,7 @@ GitHub ActionsはGitHub Secretsに登録した固定の署名鍵を使い、ラ�
 
 ## ビルド
 
-Lawnchair 16-dev のGradle wrapperを使います。必要な環境は JDK 21、Android SDK Platform 37.2 (`platforms;android-37.2`)、Build Tools 37.0.0 です。Mikan Homeの正式版バージョンは `3.0.1` です。
+Lawnchair 16-dev のGradle wrapperを使います。必要な環境は JDK 21、Android SDK Platform 37.2 (`platforms;android-37.2`)、Build Tools 37.0.0 です。Mikan Homeの正式版バージョンは `3.1.0` です。
 
 ```bash
 ./gradlew assembleLawnWithQuickstepGithubRelease
