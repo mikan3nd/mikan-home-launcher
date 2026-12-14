@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.widget.RemoteViews
 import com.android.launcher3.R
 import java.text.DateFormat
@@ -111,7 +112,15 @@ class MikanHomeWidgetStackWidget : AppWidgetProvider() {
                 else -> context.getString(R.string.mikanhome_lyrics_status_not_found)
             }
             views.setTextViewText(R.id.mikanhome_stack_lyrics_status, lyricStatus)
-            views.setDisplayedChild(R.id.mikanhome_stack_flipper, currentPage(context, widgetId))
+            val showingLyrics = currentPage(context, widgetId) == 1
+            views.setViewVisibility(
+                R.id.mikanhome_stack_page_clock,
+                if (showingLyrics) View.GONE else View.VISIBLE,
+            )
+            views.setViewVisibility(
+                R.id.mikanhome_stack_page_lyrics,
+                if (showingLyrics) View.VISIBLE else View.GONE,
+            )
 
             val nextIntent = Intent(context, MikanHomeWidgetStackWidget::class.java)
                 .setAction(ACTION_NEXT)
