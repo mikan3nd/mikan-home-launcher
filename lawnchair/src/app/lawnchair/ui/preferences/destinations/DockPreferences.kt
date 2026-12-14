@@ -154,13 +154,13 @@ fun GridSettings(prefs: PreferenceManager, prefs2: PreferenceManager2) {
                 label = stringResource(id = R.string.state_folded, stringResource(id = R.string.dock_icons)),
                 adapter = hotseatColumnsAdapter,
                 step = 1,
-                valueRange = 3..10,
+                valueRange = 3..5,
             )
             SliderPreference(
                 label = stringResource(id = R.string.state_unfolded, stringResource(id = R.string.dock_icons)),
                 adapter = hotseatColumnsUnfoldedAdapter,
                 step = 1,
-                valueRange = 3..10,
+                valueRange = 3..5,
             )
             ExpandAndShrink(
                 visible = hotseatColumnsAdapter.state.value > hotseatColumnsUnfoldedAdapter.state.value,
@@ -174,7 +174,7 @@ fun GridSettings(prefs: PreferenceManager, prefs2: PreferenceManager2) {
                 label = stringResource(id = R.string.dock_icons),
                 adapter = hotseatColumnsAdapter,
                 step = 1,
-                valueRange = 3..10,
+                valueRange = 3..5,
             )
         }
         SliderPreference(
