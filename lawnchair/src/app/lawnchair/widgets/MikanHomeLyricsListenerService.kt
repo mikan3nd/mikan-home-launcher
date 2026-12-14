@@ -52,6 +52,7 @@ class MikanHomeLyricsListenerService : NotificationListenerService() {
         currentKey = ""
         MikanHomeLyricsState.clear(this)
         MikanHomeLyricsWidget.refreshAll(this)
+        MikanHomeWidgetStackWidget.refreshAll(this)
         super.onListenerDisconnected()
     }
 
@@ -108,6 +109,7 @@ class MikanHomeLyricsListenerService : NotificationListenerService() {
                 currentKey = ""
                 MikanHomeLyricsState.clear(this)
                 MikanHomeLyricsWidget.refreshAll(this)
+        MikanHomeWidgetStackWidget.refreshAll(this)
             }
             return
         }
@@ -150,6 +152,7 @@ class MikanHomeLyricsListenerService : NotificationListenerService() {
             MikanHomeLyricsWidget.fetchLyrics(this, trackKey, title, artist, album, duration)
         } else {
             MikanHomeLyricsWidget.refreshAll(this)
+        MikanHomeWidgetStackWidget.refreshAll(this)
         }
 
         handler.removeCallbacks(lyricTick)
@@ -160,9 +163,16 @@ class MikanHomeLyricsListenerService : NotificationListenerService() {
         selected.lastChangedAt = SystemClock.elapsedRealtime()
     }
 
-    private fun hasLyricsWidgets(): Boolean = AppWidgetManager.getInstance(this)
-        .getAppWidgetIds(ComponentName(this, MikanHomeLyricsWidget::class.java))
-        .isNotEmpty()
+    private fun hasLyricsWidgets(): Boolean {
+        val manager = AppWidgetManager.getInstance(this)
+        val lyricWidgets = manager.getAppWidgetIds(
+            ComponentName(this, MikanHomeLyricsWidget::class.java),
+        )
+        val stackedWidgets = manager.getAppWidgetIds(
+            ComponentName(this, MikanHomeWidgetStackWidget::class.java),
+        )
+        return lyricWidgets.isNotEmpty() || stackedWidgets.isNotEmpty()
+    }
 
     private fun isSupportedPlayer(packageName: String): Boolean = packageName in SUPPORTED_PLAYERS
 

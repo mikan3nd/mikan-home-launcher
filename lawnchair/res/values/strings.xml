@@ -1111,4 +1111,16 @@
     <string name="lawnchair_action_failed">Failed to trigger action</string>
 
     <string name="please_wait">Please wait…</string>
+
+    <string name="mikanhome_folder_large">Enable large folder (2×2)</string>
+    <string name="mikanhome_folder_standard">Use standard folder (1×1)</string>
+    <string name="mikanhome_folder_space_required">A free 2×2 area is required for a large folder.</string>
+    <string name="mikanhome_stack_widget_description">Switchable clock, weather and lyrics widget</string>
+    <string name="mikanhome_stack_config_title">Widget stack settings</string>
+    <string name="mikanhome_stack_privacy_note">Enter a city to display weather. Location permission is not requested.</string>
+    <string name="mikanhome_stack_city_hint">e.g. Tokyo, JP</string>
+    <string name="mikanhome_stack_save">Save</string>
+    <string name="mikanhome_stack_switch">Switch card · Clock / Lyrics</string>
+    <string name="mikanhome_stack_lyrics_waiting">Waiting for music…</string>
+    <string name="mikanhome_stack_lyrics_enable_access">Enable notification access to show lyrics</string>
 </resources>

@@ -24,4 +24,16 @@
     <string name="mikanhome_superfolder_save">ショートカットを保存</string>
     <string name="mikanhome_add_app">アプリ設定</string>
     <string name="mikanhome_app_icon">アプリアイコン</string>
+
+    <string name="mikanhome_folder_large">大型フォルダにする（2×2）</string>
+    <string name="mikanhome_folder_standard">通常サイズに戻す（1×1）</string>
+    <string name="mikanhome_folder_space_required">大型フォルダには空いている2×2のスペースが必要です。</string>
+    <string name="mikanhome_stack_widget_description">時計・天気・歌詞を切り替えられるウィジェット</string>
+    <string name="mikanhome_stack_config_title">ウィジェットスタックの設定</string>
+    <string name="mikanhome_stack_privacy_note">天気を表示する都市を入力してください。位置情報の権限は要求しません。</string>
+    <string name="mikanhome_stack_city_hint">例：Tokyo, JP / 東京</string>
+    <string name="mikanhome_stack_save">保存</string>
+    <string name="mikanhome_stack_switch">カードを切り替え（時計／歌詞）</string>
+    <string name="mikanhome_stack_lyrics_waiting">音楽の再生を待っています…</string>
+    <string name="mikanhome_stack_lyrics_enable_access">歌詞を表示するには通知アクセスを許可してください</string>
 </resources>

@@ -3,10 +3,13 @@ package app.lawnchair.folder
 import android.graphics.Rect
 import android.graphics.RectF
 import android.view.View
+import android.widget.Toast
+import com.android.launcher3.CellLayout
 import com.android.launcher3.DropTarget
 import com.android.launcher3.Launcher
 import com.android.launcher3.R
 import com.android.launcher3.dragndrop.DragOptions
+import com.android.launcher3.celllayout.CellLayoutLayoutParams
 import com.android.launcher3.folder.FolderIcon
 import com.android.launcher3.logging.StatsLogManager
 import com.android.launcher3.model.data.ItemInfo
@@ -41,6 +44,18 @@ object FolderLongPress {
             listOf(
                 OptionsPopupView.OptionItem(
                     launcher,
+                    if (folderInfo.spanX > 1 || folderInfo.spanY > 1) {
+                        R.string.mikanhome_folder_standard
+                    } else {
+                        R.string.mikanhome_folder_large
+                    },
+                    R.drawable.ic_folder,
+                    StatsLogManager.LauncherEvent.IGNORE,
+                ) {
+                    toggleFolderSize(folderIcon)
+                },
+                OptionsPopupView.OptionItem(
+                    launcher,
                     if (FolderCoverMode.isEnabled(folderInfo)) {
                         R.string.disable_cover_mode
                     } else {
@@ -73,5 +88,46 @@ object FolderLongPress {
                 }
             }
         }
+    }
+
+    /**
+     * Resizes a real home-screen folder while keeping grid occupancy and the database in sync.
+     * A 2x2 folder is only applied when all four cells are available.
+     */
+    private fun toggleFolderSize(folderIcon: FolderIcon): Boolean {
+        val cellLayout = folderIcon.parent?.parent as? CellLayout ?: return false
+        val layoutParams = folderIcon.layoutParams as? CellLayoutLayoutParams ?: return false
+        val folderInfo = folderIcon.mInfo
+        val isLarge = folderInfo.spanX > 1 || folderInfo.spanY > 1
+        val targetSpan = if (isLarge) 1 else 2
+
+        cellLayout.markCellsAsUnoccupiedForView(folderIcon)
+        val hasSpace = cellLayout.isRegionVacant(
+            layoutParams.getCellX(),
+            layoutParams.getCellY(),
+            targetSpan,
+            targetSpan,
+        )
+        if (!hasSpace) {
+            cellLayout.markCellsAsOccupiedForView(folderIcon)
+            Toast.makeText(
+                folderIcon.context,
+                R.string.mikanhome_folder_space_required,
+                Toast.LENGTH_SHORT,
+            ).show()
+            return true
+        }
+
+        layoutParams.cellHSpan = targetSpan
+        layoutParams.cellVSpan = targetSpan
+        folderInfo.spanX = targetSpan
+        folderInfo.spanY = targetSpan
+        folderIcon.layoutParams = layoutParams
+        cellLayout.markCellsAsOccupiedForView(folderIcon)
+        cellLayout.requestLayout()
+        folderIcon.requestLayout()
+        folderIcon.onItemsChanged(false)
+        Launcher.getLauncher(folderIcon.context).modelWriter.updateItemInDatabase(folderInfo)
+        return true
     }
 }

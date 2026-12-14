@@ -197,15 +197,27 @@ public class PreviewBackground extends DelegatedCellDrawing {
         ta.recycle();
 
         DeviceProfile grid = activity.getDeviceProfile();
-        // Lawnchair: Find the correct icon size depending on which parent owned them
+        // Lawnchair: app-drawer folders retain the stock icon-sized preview.
         if (invalidateDelegate instanceof FolderIcon && ((FolderIcon) invalidateDelegate).isInAppDrawer()) {
             int allAppsIconSize = grid.getAllAppsProfile().getIconSizePx();
             previewSize = Math.round(allAppsIconSize * ICON_VISIBLE_AREA_FACTOR);
             basePreviewOffsetX = (availableSpaceX - previewSize) / 2;
             basePreviewOffsetY = topPadding + (allAppsIconSize - previewSize) / 2;
+        } else if (invalidateDelegate instanceof FolderIcon
+                && (((FolderIcon) invalidateDelegate).mInfo.spanX > 1
+                || ((FolderIcon) invalidateDelegate).mInfo.spanY > 1)) {
+            // Mikan Home: a 2x2 workspace folder uses the full available cell area.
+            FolderIcon folderIcon = (FolderIcon) invalidateDelegate;
+            int labelHeight = folderIcon.getTextVisible()
+                    ? folderIcon.getFolderName().getMeasuredHeight() : 0;
+            int availableHeight = Math.max(grid.folderIconSizePx,
+                    folderIcon.getMeasuredHeight() - topPadding - labelHeight);
+            previewSize = Math.max(grid.folderIconSizePx,
+                    Math.min(availableSpaceX, availableHeight));
+            basePreviewOffsetX = (availableSpaceX - previewSize) / 2;
+            basePreviewOffsetY = topPadding + Math.max(0, (availableHeight - previewSize) / 2);
         } else {
             previewSize = grid.folderIconSizePx;
-
             basePreviewOffsetX = (availableSpaceX - previewSize) / 2;
             basePreviewOffsetY = topPadding + grid.folderIconOffsetYPx;
         }

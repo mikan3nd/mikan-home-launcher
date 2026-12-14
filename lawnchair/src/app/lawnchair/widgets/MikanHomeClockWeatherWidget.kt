@@ -115,6 +115,9 @@ class MikanHomeClockWeatherWidget : AppWidgetProvider() {
             }
         }
 
+        internal fun fetchWeatherForStack(context: Context, city: String): String =
+            fetchWeather(context, city)
+
         private fun fetchWeather(context: Context, city: String): String {
             val encodedCity = URLEncoder.encode(city, StandardCharsets.UTF_8.name())
             val language = URLEncoder.encode(Locale.getDefault().language, StandardCharsets.UTF_8.name())

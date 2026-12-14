@@ -224,6 +224,22 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/mikanhome_superfolder_info" />
         </receiver>
 
+        <!-- Mikan Home 2.0.2 beta: switchable clock, weather and lyrics stack. -->
+        <receiver android:name="app.lawnchair.widgets.MikanHomeWidgetStackWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_CHANGED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="app.lawnchair.widgetstack.NEXT" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/mikanhome_stack_info" />
+        </receiver>
+
+        <activity android:name="app.lawnchair.widgets.MikanHomeWidgetStackConfigActivity"
+            android:exported="true" android:label="@string/mikanhome_stack_config_title"
+            android:theme="@style/Theme.Lawnchair" />
+
         <!-- Mikan Home beta feature, 2026-12-14: user-authorized media metadata access for LRCLIB lyrics. -->
         <service
             android:name="app.lawnchair.widgets.MikanHomeLyricsListenerService"
