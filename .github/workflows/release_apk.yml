@@ -1,5 +1,5 @@
-# Modified by Mikan Home contributors on 2026-12-14: publish the v2 beta launcher and icon-pack APKs.
-name: Build and publish Mikan Home v2 beta APKs
+# Modified by Mikan Home contributors on 2026-12-14: publish the v2.0.1 beta launcher and icon-pack APKs.
+name: Build and publish Mikan Home v2.0.1 beta APKs
 
 on:
   push:
@@ -93,20 +93,20 @@ jobs:
             "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$apk"
           done
 
-          launcher_name="Mikan-Home-v2.0.0-beta-${RUN_NUMBER}-${RUN_ATTEMPT}.apk"
-          icons_name="Mikan-Home-Icons-v2.0.0-beta-${RUN_NUMBER}-${RUN_ATTEMPT}.apk"
+          launcher_name="Mikan-Home-v2.0.1-beta-${RUN_NUMBER}-${RUN_ATTEMPT}.apk"
+          icons_name="Mikan-Home-Icons-v2.0.1-beta-${RUN_NUMBER}-${RUN_ATTEMPT}.apk"
           cp "${launcher_apks[0]}" "$GITHUB_WORKSPACE/release-assets/$launcher_name"
           cp "${icon_apks[0]}" "$GITHUB_WORKSPACE/release-assets/$icons_name"
           (cd "$GITHUB_WORKSPACE/release-assets" && sha256sum "$launcher_name" "$icons_name" > SHA256SUMS.txt)
-          printf 'release_tag=v2.0.0-beta-%s-%s\n' "$RUN_NUMBER" "$RUN_ATTEMPT" >> "$GITHUB_ENV"
+          printf 'release_tag=v2.0.1-beta-%s-%s\n' "$RUN_NUMBER" "$RUN_ATTEMPT" >> "$GITHUB_ENV"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.release_tag }}
-          name: Mikan Home v2.0.0-beta (${{ github.run_number }}-${{ github.run_attempt }})
+          name: Mikan Home v2.0.1-beta (${{ github.run_number }}-${{ github.run_attempt }})
           body: |
-            Beta release: signed Mikan Home 2.0.0-beta launcher and optional icon-pack APKs built from `${{ github.sha }}`.
+            Beta release: signed Mikan Home 2.0.1-beta launcher and optional icon-pack APKs built from `${{ github.sha }}`.
 
             Install `Mikan-Home` to use the launcher. Install `Mikan-Home-Icons` separately to apply the bundled original icon set from Mikan Home Settings → General → Icon pack. `SHA256SUMS.txt` lists the asset checksums.
 
