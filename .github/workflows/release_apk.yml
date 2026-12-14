@@ -125,7 +125,7 @@ jobs:
           for apk in "${launcher_apks[0]}" "${icon_apks[0]}"; do
             verification="$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$apk")"
             printf '%s\n' "$verification"
-            signer_sha256="$(printf '%s\n' "$verification" | awk -F': ' '/V2 Signer: certificate SHA-256 digest:/ { print tolower($2); exit }')"
+            signer_sha256="$(printf '%s\n' "$verification" | awk -F': ' '/V2 Signer: certificate SHA-256 digest:/ { print tolower($NF); exit }')"
             if [[ "$signer_sha256" != "$expected_cert_sha256" ]]; then
               printf 'Unexpected signing certificate for %s\nExpected: %s\nActual: %s\n' \
                 "$apk" "$expected_cert_sha256" "${signer_sha256:-missing}" >&2
